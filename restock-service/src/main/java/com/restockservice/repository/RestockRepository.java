@@ -3,6 +3,7 @@ package com.restockservice.repository;
 import com.restockservice.model.Restock;
 import org.springframework.stereotype.Repository;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,7 +26,9 @@ public class RestockRepository {
     }
 
     public List<Restock> findAll() {
-        return List.copyOf(restocks.values());
+        return restocks.values().stream()
+                .sorted(Comparator.comparing(Restock::createdAt).reversed())
+                .toList();
     }
 
     public Optional<Restock> findById(String id) {

@@ -1,5 +1,6 @@
 package com.restockservice.dto;
 
-/** What the API returns for a restock. */
-public record RestockResponse(String id, String name, String email) {
+import java.time.Instant;
+
+public record RestockResponse(String id, String skuCode, int quantity, Instant createdAt, int newStockLevel) {
 }
