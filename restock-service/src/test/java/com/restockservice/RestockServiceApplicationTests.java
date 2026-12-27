@@ -2,6 +2,7 @@ package com.restockservice;
 
 import com.restockservice.client.InventoryClient;
 import com.restockservice.exception.BusinessException;
+import com.restockservice.exception.InventoryUnavailableException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -97,5 +98,19 @@ class RestockServiceApplicationTests {
         mockMvc.perform(get("/api/restocks"))
                 .andExpect(jsonPath("$[0].skuCode").value("second"))
                 .andExpect(jsonPath("$[1].skuCode").value("first"));
+    }
+
+    @Test
+    void inventoryDownIs503AndNothingIsRecorded() throws Exception {
+        when(inventoryClient.restock(eq("down-sku"), any()))
+                .thenThrow(new InventoryUnavailableException("Inventory is unavailable", new RuntimeException()));
+
+        mockMvc.perform(post("/api/restocks").contentType(MediaType.APPLICATION_JSON)
+                        .content(body("down-sku", 5)))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+
+        mockMvc.perform(get("/api/restocks"))
+                .andExpect(jsonPath("$[?(@.skuCode=='down-sku')]").isEmpty());
     }
 }
