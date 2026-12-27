@@ -1,0 +1,30 @@
+info:
+  name: Breaker Before
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{restockUrl}}/actuator/health"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const d = res.getBody().components.circuitBreakers.details.inventoryRestock.details;
+        bru.setVar("bufferedBefore", d.bufferedCalls);
+        bru.setVar("failedBefore", d.failedCalls);
+    - type: tests
+      code: |-
+        test("breaker CLOSED", function () {
+          const d = res.getBody().components.circuitBreakers.details.inventoryRestock.details;
+          expect(d.state).to.equal("CLOSED");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

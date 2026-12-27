@@ -1,0 +1,26 @@
+info:
+  name: List Restocks
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{gatewayUrl}}/api/restocks"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", function () { expect(res.getStatus()).to.equal(200); });
+        test("newest first", function () {
+          expect(res.getBody()).to.be.an("array");
+          expect(res.getBody()[0].quantity).to.equal(20);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

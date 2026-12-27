@@ -1,0 +1,11 @@
+name: local
+variables:
+  - name: gatewayUrl
+    value: http://localhost:8080
+    description: ""
+  - name: restockUrl
+    value: http://localhost:53127
+    description: ""
+  - name: inventoryUrl
+    value: http://localhost:52994
+    description: ""

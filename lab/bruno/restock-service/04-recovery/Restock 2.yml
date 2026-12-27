@@ -1,0 +1,31 @@
+info:
+  name: Restock 2
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{gatewayUrl}}/api/restocks"
+  body:
+    type: json
+    data: '{"skuCode":"iphone13_mini","quantity":1}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+        test("returns the new stock level", function () {
+          expect(res.getBody().newStockLevel).to.be.a("number");
+          expect(res.getBody().skuCode).to.equal("iphone13_mini");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
