@@ -8,9 +8,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.Exceptions;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.concurrent.TimeoutException;
 
 @Component
 public class InventoryClient {
@@ -45,12 +47,13 @@ public class InventoryClient {
                     .timeout(timeout)   // a slow call fails here, and the breaker counts it
                     .block();
             return response.newQuantity();
-        } catch (BusinessException e) {
-            throw e;   // business answer: passed on, ignored by the breaker (see properties)
         } catch (RuntimeException e) {
-            // connection refused, 5xx, timeout, ...: an infrastructure failure
+            boolean timedOut = Exceptions.unwrap(e) instanceof TimeoutException;
+            String reason = timedOut
+                    ? "Inventory did not respond within " + timeout.toSeconds() + "s (timeout)."
+                    : "Inventory is unavailable.";
             throw new InventoryUnavailableException(
-                    "Inventory is unavailable or not responding. The restock was not recorded; try again later.", e);
+                    reason + " The restock was not recorded; try again later.", e);
         }
     }
 
