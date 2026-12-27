@@ -12,26 +12,20 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/order")
+@RequestMapping("/api/orders")
 @RequiredArgsConstructor
 public class OrderController {
 
-    private final OrderService orderService ;
+    private final OrderService orderService;
 
-   @PostMapping("/create")
-   @ResponseStatus(HttpStatus.CREATED)
-   @CircuitBreaker(name = "inventory", fallbackMethod = "fallbackMethod")
-   public String placeOrder(@RequestBody OrderRequest orderRequest) {
-       return orderService.placeOrder(orderRequest) ;
-   }
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @CircuitBreaker(name = "inventory", fallbackMethod = "fallbackMethod")
+    public String placeOrder(@RequestBody OrderRequest orderRequest) {
+        return orderService.placeOrder(orderRequest);
+    }
 
-   public String fallbackMethod(OrderRequest orderRequest,RuntimeException runtimeException){
-        return "Oops!!, something went wrong" ;
-   }
-
-//   @GetMapping("/all")
-//   public List<OrderResponse> fetchAllOrders() {
-//       return orderService.fetchAllOrders() ;
-//   }
-
+    public String fallbackMethod(OrderRequest orderRequest, RuntimeException runtimeException) {
+        return "Oops!!, something went wrong";
+    }
 }
