@@ -1,0 +1,26 @@
+info:
+  name: Create Order
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{gatewayUrl}}/api/orders"
+  body:
+    type: json
+    data: '{"orderLineItemsListDto":[{"skuCode":"iphone13_mini","price":1200,"quantity":1}]}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", function () { expect(res.getStatus()).to.equal(201); });
+        test("order placed", function () { expect(res.getBody()).to.contain("Order Placed"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

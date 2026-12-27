@@ -1,0 +1,31 @@
+info:
+  name: Create Product
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{gatewayUrl}}/api/products"
+  body:
+    type: json
+    data: '{"name":"iphone 13","description":"mini","price":500}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("productId", res.getBody().id);
+    - type: tests
+      code: |-
+        test("201 with the created product", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody().id).to.be.a("string");
+          expect(res.getBody().name).to.equal("iphone 13");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
