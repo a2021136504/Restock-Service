@@ -8,6 +8,15 @@ http:
   url: "{{gatewayUrl}}/api/customers/{{customerId}}"
   auth: inherit
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 and the right customer", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().email).to.equal("ada@example.com");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

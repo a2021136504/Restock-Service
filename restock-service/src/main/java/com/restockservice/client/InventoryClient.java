@@ -48,7 +48,7 @@ public class InventoryClient {
                     .block();
             return response.newQuantity();
         } catch (BusinessException e) {
-        throw e;   // business answer (404/400): passed on, not counted by the breaker
+            throw e;   // business answer (404/400): passed on, not counted by the breaker
         } catch (RuntimeException e) {
             boolean timedOut = Exceptions.unwrap(e) instanceof TimeoutException;
             String reason = timedOut

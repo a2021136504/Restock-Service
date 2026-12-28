@@ -8,6 +8,11 @@ http:
   url: "{{gatewayUrl}}/api/customers/nope"
   auth: inherit
 
+runtime:
+  scripts:
+    - type: tests
+      code: test("404 Not Found", function () { expect(res.getStatus()).to.equal(404); });
+
 settings:
   encodeUrl: true
   timeout: 0

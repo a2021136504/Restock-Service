@@ -8,6 +8,15 @@ http:
   url: "{{gatewayUrl}}/api/customers"
   auth: inherit
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 and contains the created customer", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().some(c => c.id === bru.getVar("customerId"))).to.equal(true);
+        });
+
 settings:
   encodeUrl: true
   timeout: 0
