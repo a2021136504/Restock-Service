@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: POST {{gatewayUrl}}/api/order/create
+  url: "{{gatewayUrl}}/api/order/create"
   body:
     type: json
     data: '{"orderLineItemsListDto":[{"skuCode":"iphone13_mini","price":1200,"quantity":1}]}'

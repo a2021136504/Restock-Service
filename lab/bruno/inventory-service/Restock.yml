@@ -13,6 +13,8 @@ http:
 
 runtime:
   scripts:
+    - type: after-response
+      code: bru.setVar("invQty", res.getBody().newQuantity);
     - type: tests
       code: |-
         test("201 Created", function () { expect(res.getStatus()).to.equal(201); });
