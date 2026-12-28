@@ -1,0 +1,24 @@
+info:
+  name: Old Path
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{gatewayUrl}}/api/order/create"
+  body:
+    type: json
+    data: '{"orderLineItemsListDto":[{"skuCode":"iphone13_mini","price":1200,"quantity":1}]}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("404 Not Found", function () { expect(res.getStatus()).to.equal(404); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

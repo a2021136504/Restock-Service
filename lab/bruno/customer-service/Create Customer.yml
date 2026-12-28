@@ -1,0 +1,31 @@
+info:
+  name: Create Customer
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{gatewayUrl}}/api/customers"
+  body:
+    type: json
+    data: '{"name":"Ada","email":"ada@example.com"}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("customerId", res.getBody().id);
+    - type: tests
+      code: |-
+        test("201 with generated id", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody().id).to.be.a("string");
+          expect(res.getBody().name).to.equal("Ada");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

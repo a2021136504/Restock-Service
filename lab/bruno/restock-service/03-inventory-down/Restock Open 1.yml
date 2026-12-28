@@ -1,0 +1,29 @@
+info:
+  name: Restock Open 1
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{gatewayUrl}}/api/restocks"
+  body:
+    type: json
+    data: '{"skuCode":"iphone13_mini","quantity":1}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("503, circuit open", function () {
+          expect(res.getStatus()).to.equal(503);
+          expect(res.getBody().message).to.contain("circuit open");
+        });
+        test("fails fast", function () { expect(res.getResponseTime()).to.be.below(300); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

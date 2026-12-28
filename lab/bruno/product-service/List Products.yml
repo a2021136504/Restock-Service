@@ -1,0 +1,25 @@
+info:
+  name: List Products
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{gatewayUrl}}/api/products"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 and contains the created product", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().some(p => p.id === bru.getVar("productId"))).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

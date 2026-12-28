@@ -1,0 +1,26 @@
+info:
+  name: Breaker Events
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{restockUrl}}/actuator/circuitbreakerevents/inventoryRestock"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("ERROR events then CLOSED_TO_OPEN", function () {
+          const ev = res.getBody().circuitBreakerEvents;
+          expect(ev.some(e => e.type === "ERROR")).to.equal(true);
+          expect(ev.some(e => e.type === "STATE_TRANSITION" && e.stateTransition === "CLOSED_TO_OPEN")).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

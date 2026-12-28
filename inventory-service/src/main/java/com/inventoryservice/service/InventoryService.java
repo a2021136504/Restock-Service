@@ -9,6 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import com.inventoryservice.dto.RestockResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 @Service
 @RequiredArgsConstructor
 public class InventoryService {
@@ -23,5 +27,20 @@ public class InventoryService {
                          .skuCode(inventory.getSkuCode())
                          .isInStock( inventory.getQuantity() > 0)
                          .build()).toList() ;
+    }
+
+    @Transactional
+    public RestockResponse restock(String skuCode, Integer quantity) {
+        if (quantity == null || quantity <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "quantity must be a positive integer");
+        }
+        Inventory inventory = inventoryRepository.findBySkuCode(skuCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Unknown SKU: " + skuCode));
+
+        inventory.setQuantity(inventory.getQuantity() + quantity);
+        inventoryRepository.save(inventory);
+        return new RestockResponse(skuCode, inventory.getQuantity());
     }
 }

@@ -1,0 +1,30 @@
+info:
+  name: Stock Read
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{inventoryUrl}}/api/inventory?skuCode=iphone13_mini"
+  params:
+    - name: skuCode
+      value: iphone13_mini
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 and in stock", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody()[0].skuCode).to.equal("iphone13_mini");
+          expect(res.getBody()[0].isInStock).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

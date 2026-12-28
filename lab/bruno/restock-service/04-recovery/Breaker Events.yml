@@ -1,0 +1,27 @@
+info:
+  name: Breaker Events
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{restockUrl}}/actuator/circuitbreakerevents/inventoryRestock"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("OPEN → HALF_OPEN → CLOSED", function () {
+          const t = res.getBody().circuitBreakerEvents
+            .filter(e => e.type === "STATE_TRANSITION").map(e => e.stateTransition);
+          expect(t).to.include("OPEN_TO_HALF_OPEN");
+          expect(t).to.include("HALF_OPEN_TO_CLOSED");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

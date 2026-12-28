@@ -1,0 +1,26 @@
+info:
+  name: Unknown SKU
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{inventoryUrl}}/api/inventory/nope/restocks"
+  body:
+    type: json
+    data: '{"quantity":20}  '
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("404 Not Found", function () { expect(res.getStatus()).to.equal(404); });
+        test("names the SKU", function () { expect(res.getBody().message).to.contain("Unknown SKU"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

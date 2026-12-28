@@ -1,0 +1,32 @@
+info:
+  name: Restock 3
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{gatewayUrl}}/api/restocks"
+  body:
+    type: json
+    data: '{"skuCode":"iphone13_mini","quantity":1}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("503 after the timeout", function () {
+          expect(res.getStatus()).to.equal(503);
+          expect(res.getBody().message).to.contain("timeout");
+        });
+        test("returns after ~2s, not after the full 3s delay", function () {
+          expect(res.getResponseTime()).to.be.above(1800);
+          expect(res.getResponseTime()).to.be.below(2800);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
